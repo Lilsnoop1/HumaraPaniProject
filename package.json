@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbopack",
-    "build": "next build --turbopack",
+    "dev": "next dev",
+    "build": "next build",
     "start": "next start",
     "lint": "eslint"
   },
@@ -32,7 +32,7 @@
     "embla-carousel-autoplay": "^8.6.0",
     "embla-carousel-react": "^8.6.0",
     "lucide-react": "^0.546.0",
-    "next": "^14.2.33",
+    "next": "^16.0.7",
     "next-auth": "^4.24.11",
     "pg": "^8.16.3",
     "react": "19.1.0",
