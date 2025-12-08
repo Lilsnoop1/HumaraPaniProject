@@ -6,12 +6,11 @@ import { prisma } from "@/lib/prisma";
 export async function GET(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
+    const userId = (session?.user as { id?: string } | null)?.id;
 
-    if (!session?.user?.id) {
+    if (!userId) {
       return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
     }
-
-    const userId = session.user.id;
 
     // Fetch all orders that contain products owned by the current user
     const orders = await prisma.order.findMany({

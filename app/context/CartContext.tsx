@@ -1,41 +1,55 @@
+
 "use client"
-import { useContext, useState, createContext, useEffect } from "react";
+import { useContext, useState, createContext, useEffect, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { Product } from "../Data/database";
 
-const CartContext = createContext<any>(null);
+type CartContextValue = {
+  CartOpen: boolean;
+  isCartOpen: Dispatch<SetStateAction<boolean>>;
+  cartProduct: Product[];
+  setCartProduct: Dispatch<SetStateAction<Product[]>>;
+};
 
-export function CartProvider({ children }: { children : React.ReactNode }){
-    const [CartOpen,isCartOpen] = useState(false);
-    const [cartProduct, setCartProduct] = useState<Product[]>([]);
+const CartContext = createContext<CartContextValue | undefined>(undefined);
 
-    useEffect(() => {
-        const stored = localStorage.getItem("cartProduct");
-        if (stored) {
-            const parsed = JSON.parse(stored);
-            setCartProduct(parsed);
-            // Auto-open cart if there are items
-            if (parsed.length > 0) {
-                isCartOpen(true);
-            }
-        }
-    }, []);
+export function CartProvider({ children }: { children: ReactNode }) {
+  const [CartOpen, isCartOpen] = useState(false);
+  const [cartProduct, setCartProduct] = useState<Product[]>([]);
 
-    // Persist cart whenever it changes
-    useEffect(() => {
-        localStorage.setItem("cartProduct", JSON.stringify(cartProduct));
-    }, [cartProduct]);
+  useEffect(() => {
+    const stored = localStorage.getItem("cartProduct");
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      setCartProduct(parsed);
+      // Auto-open cart if there are items
+      if (parsed.length > 0) {
+        isCartOpen(true);
+      }
+    }
+  }, []);
 
-    // Auto-open cart when items are added
-    useEffect(() => {
-        if (cartProduct.length > 0) {
-            isCartOpen(true);
-        }
-    }, [cartProduct]);
-    return (
-    <CartContext.Provider value={{CartOpen,isCartOpen,cartProduct,setCartProduct}}>
-        {children}
+  // Persist cart whenever it changes
+  useEffect(() => {
+    localStorage.setItem("cartProduct", JSON.stringify(cartProduct));
+  }, [cartProduct]);
+
+  // Auto-open cart when items are added
+  useEffect(() => {
+    if (cartProduct.length > 0) {
+      isCartOpen(true);
+    }
+  }, [cartProduct]);
+  return (
+    <CartContext.Provider value={{ CartOpen, isCartOpen, cartProduct, setCartProduct }}>
+      {children}
     </CartContext.Provider>
-    )
+  );
 }
 
-export const useCartContext = () => useContext(CartContext);
+export const useCartContext = () => {
+  const context = useContext(CartContext);
+  if (!context) {
+    throw new Error("useCartContext must be used within CartProvider");
+  }
+  return context;
+};

@@ -4,7 +4,7 @@ import { useCartContext } from '../context/CartContext';
 import { useProducts } from '../context/ProductsContext';
 import { useEffect, useState, useMemo } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { Product } from '@/generated/prisma/client';
+import type { Product } from '../Data/database';
 import { useLocation } from '../context/LocationContext';
 import { useUserInfo } from '../context/UserInfoContext';
 import { useSession } from 'next-auth/react';

@@ -3,6 +3,7 @@ import { useProducts } from "@/app/context/ProductsContext";
 import { useProductModal } from "@/app/context/ProductModalContext";
 import { useCartContext } from "@/app/context/CartContext";
 import { Plus } from "lucide-react";
+import type { Product } from "@/app/Data/database";
 
 // This component will receive 'params' from the URL
 // The 'categoryName' matches the folder name [categoryName]

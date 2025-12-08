@@ -27,8 +27,10 @@ export const authOptions: NextAuthOptions = {
     },
     async session({ session, token }) {
       if (session.user) {
-        session.user.id = token.id as string
-        ;(session as any).accessToken = token.accessToken || null
+        const sessionUser = session.user as (typeof session.user & { id?: string });
+        sessionUser.id = token.id as string
+        const accessToken = (token as { accessToken?: string | null }).accessToken ?? null
+        ;(session as { accessToken?: string | null }).accessToken = accessToken
       }
       return session
     },

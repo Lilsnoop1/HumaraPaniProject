@@ -6,12 +6,11 @@ import { NextResponse } from "next/server";
 export async function GET() {
   try {
     const session = await getServerSession(authOptions);
+    const userId = (session?.user as { id?: string } | null)?.id;
 
-    if (!session?.user?.id) {
+    if (!userId) {
       return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
     }
-
-    const userId = session.user.id;
 
     const orders = await prisma.order.findMany({
       where: { userId },

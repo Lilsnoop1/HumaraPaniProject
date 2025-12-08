@@ -5,6 +5,7 @@ import { useProductModal } from '../context/ProductModalContext';
 import { useCartContext } from '../context/CartContext';
 import { useProducts } from '../context/ProductsContext';
 
+import type { Product as ProductType } from '../Data/database';
 
 interface Review {
   id: string;
@@ -48,7 +49,7 @@ const ProductModal = React.memo(function ProductModal() {
   // Memoize the add to cart handler
   const handleAddToCart = useCallback(() => {
     if (Product) {
-      setCartProduct((prev: any[]) => [...prev, Product]);
+      setCartProduct((prev: ProductType[]) => [...prev, Product]);
       isOpen(false);
     }
   }, [Product, setCartProduct, isOpen]);

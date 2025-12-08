@@ -3,15 +3,10 @@ import { ChevronDown, MapPin, Package, LogOut, Phone, User, Plus, ShoppingBag } 
 import { useLocation } from '@/app/context/LocationContext';
 import { useUserInfo } from '@/app/context/UserInfoContext';
 import { useRouter } from 'next/navigation';
+import type { Session } from 'next-auth';
 
 interface AccountInfoProps {
-  session:{
-    user?: {
-    name: string | null;
-    email: string | null;
-    image: string | null;
-    } | null; 
-  }
+  session: Session;
    // Note: NextAuth 'session.user' is not optional (?), but properties are null if not present.
   onSignOut: () => void;
 }
@@ -55,7 +50,7 @@ export default function AccountInfo({ session, onSignOut }: AccountInfoProps) {
           className="flex flex-row bg-[#c0c0c0] text-black font-brasika py-2 px-1 md:px-5 gap-1 md:gap-5 rounded-xl items-center hover:opacity-90 transition-opacity"
         >
           <img
-            src={(session.user as any).image || ""}
+            src={session.user?.image || ""}
             alt="avatar"
             className="w-10 h-10 rounded-full"
           />

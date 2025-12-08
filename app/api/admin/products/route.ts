@@ -6,14 +6,15 @@ import { prisma } from "@/lib/prisma";
 export async function GET() {
   try {
     const session = await getServerSession(authOptions);
+    const userId = (session?.user as { id?: string } | null)?.id;
 
-    if (!session?.user?.id) {
+    if (!userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     // Check if user is admin
     const user = await prisma.user.findUnique({
-      where: { id: session.user.id },
+      where: { id: userId },
       select: { isAdmin: true }
     });
 
@@ -35,14 +36,15 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
+    const userId = (session?.user as { id?: string } | null)?.id;
 
-    if (!session?.user?.id) {
+    if (!userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     // Check if user is admin
     const user = await prisma.user.findUnique({
-      where: { id: session.user.id },
+      where: { id: userId },
       select: { isAdmin: true }
     });
 
@@ -86,12 +88,13 @@ export async function POST(req: NextRequest) {
         image,
         description,
         companyImage,
+        updatedAt: new Date(),
         capacity: capacity ? parseFloat(capacity) : null,
         vehicleType: vehicleType || 'TANKER_TRUCK',
         driverName,
         driverPhone,
         operationalStatus: operationalStatus || 'AVAILABLE',
-        ownerId: session.user.id // Set the owner of the product
+        ownerId: userId // Set the owner of the product
       }
     });
 

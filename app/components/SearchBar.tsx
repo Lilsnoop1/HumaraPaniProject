@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useProductModal } from "../context/ProductModalContext";
+import type { Product } from "../Data/database";
 
 export type SortBy = "price" | "company" | "category" | "none";
 export type SortOrder = "asc" | "desc";
@@ -19,12 +20,13 @@ export type SortOrder = "asc" | "desc";
 interface SearchBarProps {
   onSearch?: (results: Product[]) => void;
   onSort?: (sortBy: SortBy, sortOrder: SortOrder) => void;
+  query?: string;
 }
 
-const SearchBar = ({ onSearch, onSort }: SearchBarProps) => {
+const SearchBar = ({ onSearch, onSort, query: initialQuery = "" }: SearchBarProps) => {
   const {isOpen,setProduct} = useProductModal();
   const { products } = useProducts();
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [isOpening, setIsOpen] = useState(false);
   const [filteredResults, setFilteredResults] = useState<Product[]>([]);
   const [sortBy, setSortBy] = useState<SortBy>("none");

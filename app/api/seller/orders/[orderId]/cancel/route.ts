@@ -4,21 +4,19 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { prisma } from "@/lib/prisma";
 
 interface RouteParams {
-  params: {
-    orderId: string;
-  };
+  params: Promise<{ orderId: string }>
 }
 
 export async function POST(req: NextRequest, { params }: RouteParams) {
   try {
     const session = await getServerSession(authOptions);
+    const userId = (session?.user as { id?: string } | null)?.id;
 
-    if (!session?.user?.id) {
+    if (!userId) {
       return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
     }
 
-    const orderId = params.orderId;
-    const userId = session.user.id;
+    const { orderId } = await params;
 
     // Check if the user owns any products in this order
     const order = await prisma.order.findUnique({

@@ -1,6 +1,7 @@
 "use client"
 import Link from "next/link";
 import { useProducts } from "../context/ProductsContext";
+import type { Product } from "@/app/Data/database";
 
 // --- Data Processing Function ---
 

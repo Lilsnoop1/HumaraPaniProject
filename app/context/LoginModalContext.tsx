@@ -1,9 +1,17 @@
+
 "use client";
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 
-const LoginModalContext = createContext<any>(null);
+type LoginModalContextValue = {
+  isOpen: boolean;
+  setIsOpen: Dispatch<SetStateAction<boolean>>;
+  isEmployee: boolean;
+  setIsEmployee: Dispatch<SetStateAction<boolean>>;
+};
 
-export function LoginModalProvider({ children }: { children: React.ReactNode }) {
+const LoginModalContext = createContext<LoginModalContextValue | undefined>(undefined);
+
+export function LoginModalProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isEmployee, setIsEmployee] = useState(false);
 
@@ -14,4 +22,10 @@ export function LoginModalProvider({ children }: { children: React.ReactNode }) 
   );
 }
 
-export const useLoginModal = () => useContext(LoginModalContext);
+export const useLoginModal = () => {
+  const context = useContext(LoginModalContext);
+  if (!context) {
+    throw new Error("useLoginModal must be used within LoginModalProvider");
+  }
+  return context;
+};

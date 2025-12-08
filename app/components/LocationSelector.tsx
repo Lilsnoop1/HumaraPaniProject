@@ -44,16 +44,11 @@ function Map({ allowChange = false }: { allowChange?: boolean }) {
   const {selectedAddress, setSelectedAddress} = useLocation();
   const {setCity,setBuilding,setStreet} = useUserInfo();
   const {data:session} = useSession();
-  const safeSet = (value:string, setter:Dispatch<SetStateAction<string | null>>, field:string) => {
-        if (value !== null && value !== undefined && value !== "") {
-          setter(value);
-        } else {
-          console.warn(`${field} missing in location data`);
-        }
-      };
   useEffect(() => {
     const fetchSavedLocation = async () => {
-      const userId = (session?.user as any)?.id;
+      const userId = (typeof session?.user === "object" && session?.user !== null && "id" in session.user)
+        ? (session.user as { id?: string }).id
+        : undefined;
       if (!userId) return;
 
       try {
@@ -66,11 +61,27 @@ function Map({ allowChange = false }: { allowChange?: boolean }) {
         }
 
 
-      safeSet(locationData?.placesauto, setAddress, "placesauto");
-      safeSet(locationData?.placesauto, setSelectedAddress, "placesauto");
-      safeSet(locationData?.city, setCity, "city");
-      safeSet(locationData?.building, setBuilding, "building");
-      safeSet(locationData?.street, setStreet, "street");
+      if (locationData?.placesauto) {
+        setAddress(locationData.placesauto);
+        setSelectedAddress(locationData.placesauto);
+      } else {
+        console.warn("placesauto missing in location data");
+      }
+      if (locationData?.city) {
+        setCity(locationData.city);
+      } else {
+        console.warn("city missing in location data");
+      }
+      if (locationData?.building) {
+        setBuilding(locationData.building);
+      } else {
+        console.warn("building missing in location data");
+      }
+      if (locationData?.street) {
+        setStreet(locationData.street);
+      } else {
+        console.warn("street missing in location data");
+      }
 
       } catch (err) {
         console.error("Error fetching location:", err);
@@ -120,11 +131,11 @@ function Map({ allowChange = false }: { allowChange?: boolean }) {
       {/* Search Input (Places Autocomplete) - Only show if allowed or no address selected */}
       {showSearch && (
         <div>
-          <PlacesAutoComplete setSelected={setSelected} setMapToOpen={setMapOpen} setAddress={setAddress} Address={address} />
+          <PlacesAutoComplete setSelected={setSelected} setMapToOpen={setMapOpen} setAddress={setAddress} />
         </div>
       )}
       <AddressDisplay address={selectedAddress || address} />
-      {mapOpen?<button className="px-5 cursor-pointer py-2 hover:bg-secondary hover:text-accents w-full font-sifonn rounded-md bg-primary text-accents text-xs md:text-lg" onClick={()=>{setSelectedAddress(address);setMapOpen(false)}}>Confirm Delivery Address</button>:null}
+      {mapOpen?<button className="px-5 cursor-pointer py-2 hover:bg-secondary hover:text-accents w-full font-sifonn rounded-md bg-primary text-accents text-xs md:text-lg" onClick={()=>{setSelectedAddress(address ?? "");setMapOpen(false)}}>Confirm Delivery Address</button>:null}
 
       {/* Google Map */}
       {mapOpen?<div className="w-full">
@@ -145,11 +156,10 @@ function Map({ allowChange = false }: { allowChange?: boolean }) {
 interface PlacesAutoCompleteProps {
   setAddress: Dispatch<SetStateAction<string | null>>,
   setSelected: Dispatch<SetStateAction<{ lat: number; lng: number } | null>>,
-  setMapToOpen: Dispatch<SetStateAction<boolean>>,
-  Address: String | null
+  setMapToOpen: Dispatch<SetStateAction<boolean>>
 }
 
-const PlacesAutoComplete = ({setSelected,setAddress, setMapToOpen,Address}:PlacesAutoCompleteProps)=>{
+const PlacesAutoComplete = ({setSelected,setAddress, setMapToOpen}:PlacesAutoCompleteProps)=>{
   const {
     ready,
     value,

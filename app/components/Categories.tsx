@@ -83,7 +83,9 @@ export default function Categories() {
     emblaApi.on("select", onSelect);
     setScrollSnaps(emblaApi.scrollSnapList());
     onSelect();
-    return () => emblaApi.off("select", onSelect);
+    return () => {
+      emblaApi.off("select", onSelect);
+    };
   }, [emblaApi]);
 
   const getPageTitle = () => {

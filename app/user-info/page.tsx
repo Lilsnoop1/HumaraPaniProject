@@ -195,7 +195,7 @@ const UserInfoPage = () => {
                 </div>
                 <div className="flex items-center justify-between">
                   <p className="text-xs text-slate-500">
-                    We'll use this number to contact you about your delivery
+                    We&apos;ll use this number to contact you about your delivery
                   </p>
                   <p className={`text-xs font-medium ${
                     phoneNumber.length === 11 ? 'text-green-600' : 'text-slate-400'

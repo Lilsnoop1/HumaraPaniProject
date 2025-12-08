@@ -26,6 +26,7 @@ interface Product {
 export default function AdminPanel() {
   const { data: session, status } = useSession();
   const [products, setProducts] = useState<Product[]>([]);
+  const userId = (session?.user as { id?: string } | undefined)?.id;
   const [loading, setLoading] = useState(true);
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
@@ -50,7 +51,7 @@ export default function AdminPanel() {
   // Check admin status
   useEffect(() => {
     const checkAdminStatus = async () => {
-      if (!session?.user?.id) {
+      if (!userId) {
         setAdminCheckLoading(false);
         return;
       }
@@ -74,7 +75,7 @@ export default function AdminPanel() {
     if (status !== 'loading') {
       checkAdminStatus();
     }
-  }, [session, status]);
+  }, [userId, status]);
 
   // Redirect if not authenticated or not admin
   useEffect(() => {

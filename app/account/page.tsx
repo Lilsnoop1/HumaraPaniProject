@@ -13,6 +13,7 @@ const AccountPage = () => {
   const { phoneNumber, setPhoneNumber, city, setCity, building, setBuilding, street, setStreet } = useUserInfo();
   const { data: session } = useSession();
   const router = useRouter();
+  const userId = (session?.user as { id?: string } | undefined)?.id;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
   const [userData, setUserData] = useState<{ name: string | null; email: string | null; image: string | null } | null>(null);
@@ -26,16 +27,16 @@ const AccountPage = () => {
 
   useEffect(() => {
     const fetchUserData = async () => {
-      if (!session?.user?.id) return;
+      if (!userId) return;
 
       try {
         const res = await fetch("/api/user");
         if (res.ok) {
           const data = await res.json();
           setUserData({
-            name: data.name || session.user?.name || null,
-            email: data.email || session.user?.email || null,
-            image: session.user?.image || null,
+            name: data.name || session?.user?.name || null,
+            email: data.email || session?.user?.email || null,
+            image: session?.user?.image || null,
           });
           if (data?.phoneNumber) {
             setPhoneNumber(data.phoneNumber);
@@ -47,14 +48,14 @@ const AccountPage = () => {
     };
 
     fetchUserData();
-  }, [session, setPhoneNumber]);
+  }, [userId, session, setPhoneNumber]);
 
   useEffect(() => {
     const fetchLocationData = async () => {
-      if (!session?.user?.id) return;
+      if (!userId) return;
 
       try {
-        const res = await fetch(`/api/location?userId=${session.user.id}`);
+        const res = await fetch(`/api/location?userId=${userId}`);
         if (res.ok) {
           const locationData = await res.json();
           if (locationData.placesauto) {
@@ -79,7 +80,7 @@ const AccountPage = () => {
     };
 
     fetchLocationData();
-  }, [session?.user?.id, setSelectedAddress, setCity, setBuilding, setStreet, setCoordinates]);
+  }, [userId, setSelectedAddress, setCity, setBuilding, setStreet, setCoordinates]);
 
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -150,6 +151,11 @@ const AccountPage = () => {
     setIsSubmitting(true);
     setIsSaved(false);
 
+    if (!userId) {
+      setIsSubmitting(false);
+      return;
+    }
+
     try {
       const res = await fetch("/api/location", {
         method: "POST",
@@ -157,7 +163,7 @@ const AccountPage = () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          userId: session?.user?.id,
+          userId,
           city: city?.trim(),
           street: street?.trim(),
           building: building?.trim(),

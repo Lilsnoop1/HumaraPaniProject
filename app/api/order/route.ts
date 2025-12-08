@@ -7,8 +7,9 @@ import { Client } from "pg";
 export async function POST(req: Request) {
   try {
     const session = await getServerSession(authOptions);
+    const userId = (session?.user as { id?: string; email?: string | null } | null)?.id;
 
-    if (!session?.user?.id) {
+    if (!userId) {
       return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
     }
 
@@ -29,8 +30,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const userId = session.user.id;
-    const accountEmail = session.user.email || "";
+    const accountEmail = session?.user?.email || "";
 
     // Get the last order number and increment it
     const lastOrder = await prisma.order.findFirst({

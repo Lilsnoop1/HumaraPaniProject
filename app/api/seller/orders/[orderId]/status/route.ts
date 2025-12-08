@@ -5,21 +5,19 @@ import { prisma } from "@/lib/prisma";
 import { Client } from "pg";
 
 interface RouteParams {
-  params: {
-    orderId: string;
-  };
+  params: Promise<{ orderId: string }>
 }
 
 export async function PUT(req: NextRequest, { params }: RouteParams) {
   try {
     const session = await getServerSession(authOptions);
+    const userId = (session?.user as { id?: string } | null)?.id;
 
-    if (!session?.user?.id) {
+    if (!userId) {
       return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
     }
 
-    const orderId = params.orderId;
-    const userId = session.user.id;
+    const { orderId } = await params;
     const body = await req.json();
     const { status } = body;
 

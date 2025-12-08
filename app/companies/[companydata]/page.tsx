@@ -1,6 +1,7 @@
 "use client"
 import { useProducts } from '@/app/context/ProductsContext';
 import { CompanyProductsClient } from './CompanyProductsClient';
+import type { Product } from '@/app/Data/database';
 
 interface CompanyPageProps {
   params: {
@@ -26,7 +27,7 @@ export default function CompanyProductsPage({ params }: CompanyPageProps) {
       <div className="container mx-auto p-8 text-center">
         <h1 className="text-3xl font-bold text-red-600">Company Not Found 🙁</h1>
         <p className="mt-4 text-gray-600">
-          No products found for "{companyName.replace(/-/g, ' ')}".
+          No products found for &ldquo;{companyName.replace(/-/g, ' ')}&rdquo;.
         </p>
       </div>
     );
