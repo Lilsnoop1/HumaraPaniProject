@@ -1,0 +1,167 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  image         String?
+  phoneNumber   String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  emailVerified DateTime?
+  isAdmin       Boolean   @default(false)
+  accounts      Account[]
+  location      Location?
+  orders        Order[]
+  reviews       Review[]
+  sessions      Session[]
+  product       product[]
+}
+
+model Location {
+  id         String  @id @default(cuid())
+  street     String?
+  building   String?
+  city       String?
+  longitude  Float?
+  latitude   Float?
+  userId     String  @unique
+  placesauto String?
+  user       User    @relation(fields: [userId], references: [id])
+}
+
+model Order {
+  id            String         @id @default(cuid())
+  orderNumber   Int
+  accountEmail  String
+  phoneNumber   String
+  orderInfo     String
+  address       String
+  orderPerson   String
+  userId        String
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  delivered     Boolean        @default(false)
+  cancelledAt   DateTime?
+  status        OrderStatus    @default(PENDING)
+  user          User           @relation(fields: [userId], references: [id])
+  orderProducts OrderProduct[]
+  reviews       Review[]
+}
+
+model OrderProduct {
+  id        String  @id @default(cuid())
+  orderId   String
+  productId Int
+  quantity  Int     @default(1)
+  order     Order   @relation(fields: [orderId], references: [id])
+  product   product @relation(fields: [productId], references: [id])
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @default(now())
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+model OrderHistory {
+  id        String   @id @default(cuid())
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  orderId   String
+  userId    String
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([orderId, userId])
+}
+
+model product {
+  id                Int               @id(map: "Product_pkey") @default(autoincrement())
+  name              String
+  company           String
+  category          String
+  price             Float
+  originalPrice     Float?
+  image             String
+  description       String?
+  companyImage      String
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime
+  capacity          Float?
+  driverName        String?
+  driverPhone       String?
+  operationalStatus OperationalStatus @default(AVAILABLE)
+  vehicleType       VehicleType?
+  ownerId           String?
+  orderProducts     OrderProduct[]
+  User              User?             @relation(fields: [ownerId], references: [id], map: "Product_ownerId_fkey")
+}
+
+enum OperationalStatus {
+  AVAILABLE
+  IN_TRANSIT
+  MAINTENANCE
+  OUT_OF_SERVICE
+}
+
+enum VehicleType {
+  TANKER_TRUCK
+  WATER_TANKER
+  DELIVERY_VAN
+  OTHER
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  IN_TRANSIT
+  DELIVERED
+  CANCELLED
+}

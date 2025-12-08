@@ -1,0 +1,27 @@
+/* @font-face {
+  font-family:'mybodyfont';
+  src: url('/fonts/Sifon-Pro.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+@font-face {
+  font-family:'myheaderfont';
+  src: url('/fonts/brasika-display-trial.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+} */
+
+@import "tailwindcss";
+/* 
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *)); */
+
+@theme{
+  --color-primary: #3396D3;
+  --color-secondary: #4A70A9;
+  --color-accents: #F7EDDA;
+  --font-sifonn: var(--font-siffon);
+  --font-brasika: var(--font-brasika);
+  --font-danson: var(--font-danson);
+}
